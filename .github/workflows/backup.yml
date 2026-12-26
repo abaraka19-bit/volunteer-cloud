@@ -1,0 +1,31 @@
+name: Encrypted database backup
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '19 3 * * *'
+
+permissions:
+  contents: read
+
+jobs:
+  export:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Export and encrypt synthetic data
+        run: node scripts/export-backup.js
+        env:
+          BACKUP_KEY: ${{ secrets.BACKUP_KEY }}
+          APP_URL: ${{ vars.VOLUNTEER_APP_URL }}
+      - name: Retain encrypted backup
+        uses: actions/upload-artifact@v4
+        with:
+          name: volunteer-backup-${{ github.run_id }}
+          path: backup-output/volunteer.backup.enc
+          if-no-files-found: error
+          retention-days: 7
