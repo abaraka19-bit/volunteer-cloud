@@ -1,115 +1,52 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="ar" dir="rtl">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>تنسيق المتطوعين والملاجئ</title>
-  <style>
-    body { font-family: system-ui, sans-serif; margin: 16px; background: #f7f7f7; }
-    .box { background: #fff; padding: 12px; border-radius: 8px; margin-bottom: 12px; }
-    input, select, button { padding: 8px; margin: 4px 0; width: 100%; box-sizing: border-box; }
-    .card { background: #fff; padding: 10px; border-radius: 8px; margin-bottom: 8px; border: 1px solid #ddd; }
-  </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="نموذج جامعي خفيف لتنسيق احتياجات مراكز الإيواء والمتطوعين">
+<title>وصال | تنسيق المتطوعين</title>
+<link rel="stylesheet" href="/style.css">
+<script src="/app.js" defer></script>
 </head>
 <body>
-  <h2>منصة تنسيق المتطوعين والملاجئ</h2>
-
-  <div class="box">
-    <strong>تصفية سريعة</strong>
-    <select id="filterArea">
-      <option value="">كل المناطق</option>
-      <option>غزة</option><option>خانيونس</option><option>رفح</option><option>دير البلح</option><option>النصيرات</option>
-    </select>
-    <button onclick="loadNeeds()">تحديث القائمة</button>
-  </div>
-
-  <div class="box">
-    <strong>إضافة احتياج (للمنسق)</strong>
-    <input id="adminKey" type="text" value="gaza-admin-123" placeholder="مفتاح المنسق (gaza-admin-123)" />
-    <input id="shelter" placeholder="اسم المركز أو المبادرة" />
-    <input id="area" placeholder="المنطقة (مثلاً: غزة)" />
-    <input id="skill" placeholder="التخصص (مثلاً: طبي)" />
-    <button onclick="addNeed()">إضافة</button>
-  </div>
-
-  <div id="list"></div>
-
-  <script>
-    const DEFAULT_KEY = "gaza-admin-123";
-
-    function getAdminKey() {
-      const val = document.getElementById("adminKey").value.trim();
-      return val || DEFAULT_KEY;
-    }
-
-    function keyHeader() {
-      return {
-        "Content-Type": "application/json",
-        "x-admin-key": getAdminKey()
-      };
-    }
-
-    async function loadNeeds() {
-      const area = document.getElementById("filterArea").value;
-      const res = await fetch(`/api/needs?area=${encodeURIComponent(area)}`);
-      const items = await res.json();
-      document.getElementById("list").innerHTML = items.slice().reverse().map(i => `
-        <div class="card">
-          <b>#${i.id} - ${i.shelter}</b> (${i.area})<br/>
-          التخصص: ${i.skill} | الحالة: <b>${i.status}</b><br/>
-          <button onclick="toggleStatus(${i.id}, '${i.status}')">تغيير الحالة</button>
-          <button onclick="removeNeed(${i.id})">حذف</button>
-        </div>
-      `).join("");
-    }
-
-    async function addNeed() {
-      const res = await fetch("/api/needs", {
-        method: "POST",
-        headers: keyHeader(),
-        body: JSON.stringify({
-          shelter: document.getElementById("shelter").value.trim(),
-          area: document.getElementById("area").value.trim(),
-          skill: document.getElementById("skill").value.trim()
-        })
-      });
-      const data = await res.json().catch(() => ({}));
-      if (!res.ok) {
-        alert(data.error || "فشلت الإضافة");
-        return;
-      }
-      loadNeeds();
-    }
-
-    async function toggleStatus(id, current) {
-      const next = current === "مفتوح" ? "مكتمل" : "مفتوح";
-      const res = await fetch(`/api/needs/${id}`, {
-        method: "PUT",
-        headers: keyHeader(),
-        body: JSON.stringify({ status: next })
-      });
-      const data = await res.json().catch(() => ({}));
-      if (!res.ok) {
-        alert(data.error || "فشل تحديث الحالة");
-        return;
-      }
-      loadNeeds();
-    }
-
-    async function removeNeed(id) {
-      const res = await fetch(`/api/needs/${id}`, {
-        method: "DELETE",
-        headers: keyHeader()
-      });
-      const data = await res.json().catch(() => ({}));
-      if (!res.ok) {
-        alert(data.error || "فشل الحذف");
-        return;
-      }
-      loadNeeds();
-    }
-
-    loadNeeds();
-  </script>
+<header class="top"><div class="shell top-inner"><a class="brand" href="/">وِصال<span>تنسيق المتطوعين</span></a><button type="button" class="outline" id="loginToggle">دخول الفريق</button></div></header>
+<main class="shell">
+  <section class="intro"><div><span class="eyebrow">نموذج جامعي • بيانات تجريبية</span><h1>الاحتياج المناسب،<br>للمتطوع المناسب.</h1><p>تصفّح احتياجات مراكز الإيواء وفق المنطقة والتخصص، وساعد في تنظيم الجهود.</p></div><div class="summary"><strong id="resultCount">—</strong><span>احتياج مطابق</span></div></section>
+  <section id="loginPanel" class="panel" hidden>
+    <div class="section-title"><h2>دخول الفريق</h2><button type="button" class="textbtn" id="logoutBtn" hidden>تسجيل خروج</button></div>
+    <form id="loginForm" class="loginform"><label for="accessKey">مفتاح الدور</label><div class="inline"><input id="accessKey" autocomplete="off" type="password" required minlength="24" placeholder="أدخل المفتاح المخصص لك"><button>دخول</button></div></form>
+    <p id="sessionInfo" class="quiet">القراءة متاحة للجميع؛ الإضافة والتعديل والحذف للمنسق المصرح له.</p>
+  </section>
+  <section id="coordinatorPanel" class="panel" hidden>
+    <h2>إدارة الاحتياجات</h2><form id="needForm"><div class="form-grid">
+      <label>اسم مركز تجريبي<input id="shelter" required maxlength="80" placeholder="مثال: مركز تجريبي 11"></label>
+      <label>المنطقة<select id="needArea" required></select></label>
+      <label>التخصص<select id="needSkill" required></select></label>
+      <label>الأولوية<select id="needPriority" required></select></label>
+      <label class="wide">وصف الاحتياج<textarea id="description" required maxlength="180" placeholder="صف المهمة بإيجاز"></textarea></label>
+    </div><div class="inline"><button id="submitNeed">إضافة احتياج</button><button id="cancelEdit" type="button" class="outline" hidden>إلغاء التعديل</button></div></form>
+    <details><summary>طلبات تسجيل المتطوعين التجريبيين</summary><button class="outline" id="loadVolunteers" type="button">عرض التسجيلات</button><ul id="volunteerList" class="volunteer-list"></ul></details>
+  </section>
+  <section id="volunteerPanel" class="panel" hidden><h2>سجّل مهاراتك</h2><p class="quiet">استخدم رمزًا وهميًا فقط، دون اسم أو هاتف أو عنوان حقيقي.</p>
+    <form id="volunteerForm"><div class="form-grid">
+      <label>رمز المتطوع<input id="alias" required maxlength="32" placeholder="مثال: متطوع 01"></label>
+      <label>المنطقة<select id="volArea" required></select></label>
+      <label>تخصصك<select id="volSkill" required></select></label>
+    </div><button>حفظ وعرض الفرص المطابقة</button></form>
+  </section>
+  <div id="message" role="status" aria-live="polite" hidden></div>
+  <section class="panel filter"><div class="section-title"><h2>استكشف الاحتياجات</h2><button class="textbtn" id="clearFilters" type="button">مسح التصفية</button></div>
+    <form id="filters"><div class="form-grid filters">
+      <label>المنطقة<select id="filterArea"></select></label>
+      <label>التخصص<select id="filterSkill"></select></label>
+      <label>الحالة<select id="filterStatus"></select></label>
+      <label>الأولوية<select id="filterPriority"></select></label>
+    </div></form>
+  </section>
+  <section aria-label="النتائج"><div id="needs" class="needs"><p class="quiet">جارٍ التحميل...</p></div>
+    <nav class="pagination" aria-label="صفحات النتائج"><button class="outline" id="prev" disabled>السابق</button><span id="pageLabel"></span><button class="outline" id="next" disabled>التالي</button></nav>
+  </section>
+</main>
+<footer class="shell"><span>وِصال • مشروع الحوسبة السحابية</span><span>للتجربة التعليمية فقط؛ لا تدخل بيانات شخصية حقيقية.</span></footer>
 </body>
 </html>

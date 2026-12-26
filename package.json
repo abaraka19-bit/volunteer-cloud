@@ -1,11 +1,17 @@
 {
   "name": "volunteer-cloud",
-  "version": "1.0.0",
+  "version": "2.1.0",
+  "private": true,
+  "description": "Lightweight volunteer and shelter needs coordination prototype",
   "main": "server.js",
+  "engines": {
+    "node": ">=22 <25"
+  },
   "scripts": {
-    "start": "node server.js"
+    "start": "node --env-file-if-exists=.env server.js",
+    "test": "node --test"
   },
   "dependencies": {
-    "express": "^4.19.2"
+    "@google-cloud/firestore": "^9.4.1"
   }
 }

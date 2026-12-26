@@ -1,0 +1,26 @@
+
+> volunteer-cloud@2.1.0 test
+> node --test
+
+✔ home page and security headers; no embedded credential (46.719173ms)
+✔ 50 unique realistic sample records and pagination (30.404709ms)
+✔ public filtered matching by area, skill, open status (8.270994ms)
+✔ invalid filter and page size rejected (6.68599ms)
+✔ login and role separation (11.539058ms)
+✔ unauthenticated and wrong-role writes blocked (17.871066ms)
+✔ coordinator creates need, rejects invalid body (46.473311ms)
+✔ coordinator updates need details and status (12.704215ms)
+✔ coordinator deletes need and gets 404 for absent record (56.559328ms)
+✔ volunteer registers a fictitious profile; access to list is restricted (99.555548ms)
+✔ local persistence keeps a deliberate deletion across restart (34.128996ms)
+✔ production cannot fall back to local storage (1.454052ms)
+✔ backup export has a separate privilege, contains only synthetic records and no keys (30.932066ms)
+✔ AES-GCM backup round trip and wrong key rejection (501.858315ms)
+ℹ tests 14
+ℹ suites 0
+ℹ pass 14
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 722.88629
