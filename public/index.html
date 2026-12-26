@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>تنسيق المتطوعين والملاجئ</title>
+  <style>
+    body { font-family: system-ui, sans-serif; margin: 16px; background: #f7f7f7; }
+    .box { background: #fff; padding: 12px; border-radius: 8px; margin-bottom: 12px; }
+    input, select, button { padding: 8px; margin: 4px 0; width: 100%; box-sizing: border-box; }
+    .card { background: #fff; padding: 10px; border-radius: 8px; margin-bottom: 8px; border: 1px solid #ddd; }
+  </style>
+</head>
+<body>
+  <h2>منصة تنسيق المتطوعين والملاجئ</h2>
+
+  <div class="box">
+    <strong>تصفية سريعة</strong>
+    <select id="filterArea">
+      <option value="">كل المناطق</option>
+      <option>غزة</option><option>خانيونس</option><option>رفح</option><option>دير البلح</option><option>النصيرات</option>
+    </select>
+    <button onclick="loadNeeds()">تحديث القائمة</button>
+  </div>
+
+  <div class="box">
+    <strong>إضافة احتياج (للمنسق)</strong>
+    <input id="adminKey" type="text" value="gaza-admin-123" placeholder="مفتاح المنسق (gaza-admin-123)" />
+    <input id="shelter" placeholder="اسم المركز أو المبادرة" />
+    <input id="area" placeholder="المنطقة (مثلاً: غزة)" />
+    <input id="skill" placeholder="التخصص (مثلاً: طبي)" />
+    <button onclick="addNeed()">إضافة</button>
+  </div>
+
+  <div id="list"></div>
+
+  <script>
+    const DEFAULT_KEY = "gaza-admin-123";
+
+    function getAdminKey() {
+      const val = document.getElementById("adminKey").value.trim();
+      return val || DEFAULT_KEY;
+    }
+
+    function keyHeader() {
+      return {
+        "Content-Type": "application/json",
+        "x-admin-key": getAdminKey()
+      };
+    }
+
+    async function loadNeeds() {
+      const area = document.getElementById("filterArea").value;
+      const res = await fetch(`/api/needs?area=${encodeURIComponent(area)}`);
+      const items = await res.json();
+      document.getElementById("list").innerHTML = items.slice().reverse().map(i => `
+        <div class="card">
+          <b>#${i.id} - ${i.shelter}</b> (${i.area})<br/>
+          التخصص: ${i.skill} | الحالة: <b>${i.status}</b><br/>
+          <button onclick="toggleStatus(${i.id}, '${i.status}')">تغيير الحالة</button>
+          <button onclick="removeNeed(${i.id})">حذف</button>
+        </div>
+      `).join("");
+    }
+
+    async function addNeed() {
+      const res = await fetch("/api/needs", {
+        method: "POST",
+        headers: keyHeader(),
+        body: JSON.stringify({
+          shelter: document.getElementById("shelter").value.trim(),
+          area: document.getElementById("area").value.trim(),
+          skill: document.getElementById("skill").value.trim()
+        })
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        alert(data.error || "فشلت الإضافة");
+        return;
+      }
+      loadNeeds();
+    }
+
+    async function toggleStatus(id, current) {
+      const next = current === "مفتوح" ? "مكتمل" : "مفتوح";
+      const res = await fetch(`/api/needs/${id}`, {
+        method: "PUT",
+        headers: keyHeader(),
+        body: JSON.stringify({ status: next })
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        alert(data.error || "فشل تحديث الحالة");
+        return;
+      }
+      loadNeeds();
+    }
+
+    async function removeNeed(id) {
+      const res = await fetch(`/api/needs/${id}`, {
+        method: "DELETE",
+        headers: keyHeader()
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        alert(data.error || "فشل الحذف");
+        return;
+      }
+      loadNeeds();
+    }
+
+    loadNeeds();
+  </script>
+</body>
+</html>
